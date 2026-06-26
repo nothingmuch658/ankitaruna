@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Ankit & Aruna | Engagement Invitation</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Poppins:wght@300;400;500;600&family=Tiro+Devanagari+Hindi:ital@0;1&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            /* Updated to Soft Pink/Peach Theme */
+            --bg-peach-light: #fff0f0; 
+            --bg-peach-dark: #ffe4e6;
+            --card-bg: #fffafa; /* Snow white with a hint of pink */
+            
+            --maroon-dark: #4a0e17;
+            --maroon-mid: #6b1522;
+            --maroon-light: #871c2c;
+            --gold-primary: #d4af37;
+            --gold-light: #f3e5ab;
+            --text-dark: #2c181b;
+            --text-muted: #665658;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            /* Applied the Peach/Pink Gradient here */
+            background: radial-gradient(circle at center, var(--bg-peach-light) 0%, var(--bg-peach-dark) 100%);
+            font-family: 'Poppins', sans-serif;
+            color: var(--text-dark);
+            overflow: hidden; /* Locked until envelope is tapped */
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+        }
+
+        /* ==========================================
+           PHASE 1: FULL SCREEN ENVELOPE 
+           ========================================== */
+        #envelope-viewport {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            background-color: var(--maroon-dark);
+            z-index: 99999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        /* Geometric CSS Flaps building the giant screen envelope */
+        .flap-left, .flap-right {
+            position: absolute;
+            top: 0;
+            width: 0;
+            height: 0;
+            border-top: 50vh solid transparent;
+            border-bottom: 50vh solid transparent;
+            z-index: 1;
+        }
+        .flap-left {
+            left: 0;
+            border-left: 52vw solid var(--maroon-dark);
+        }
+        .flap-right {
+            right: 0;
+            border-right: 52vw solid var(--maroon-dark);
+        }
+
+        .flap-top {
+            position: absolute;
+            top: 0; left: 0;
+            width: 0; height: 0;
+            border-left: 50vw solid transparent;
+            border-right: 50vw solid transparent;
+            border-top: 52vh solid var(--maroon-light);
+            z-index: 2;
+            filter: drop-shadow(0px 5px 15px rgba(0,0,0,0.4));
+        }
+
+        .flap-bottom {
+            position: absolute;
+            bottom: 0; left: 0;
+            width: 0; height: 0;
+            border-left: 50vw solid transparent;
+            border-right: 50vw solid transparent;
+            border-bottom: 54vh solid var(--maroon-mid);
+            z-index: 3;
+            filter: drop-shadow(0px -5px 15px rgba(0,0,0,0.3));
+        }
+
+        /* Circular Wax-Seal Button */
+        #tap-btn {
+            position: relative;
+            z-index: 10;
+            width: 125px;
+            height: 125px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #fff1b0 0%, var(--gold-primary) 50%, #aa820a 100%);
+            border: 3px solid #ffffff;
+            color: var(--maroon-dark);
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.05rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            line-height: 1.3;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.7), inset 0 2px 5px rgba(255,255,255,0.8);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            animation: pulseSeal 1.8s infinite ease-in-out;
+            outline: none;
+        }
+
+        #tap-btn:active {
+            transform: scale(0.93);
+        }
+
+        @keyframes pulseSeal {
+            0% { transform: scale(1); box-shadow: 0 10px 30px rgba(0,0,0,0.7); }
+            50% { transform: scale(1.06); box-shadow: 0 15px 40px rgba(212, 175, 55, 0.5); }
+            100% { transform: scale(1); box-shadow: 0 10px 30px rgba(0,0,0,0.7); }
+        }
+
+
+        /* ==========================================
+           PHASE 2: MAIN INVITATION CARD
+           ========================================== */
+        #main-invite {
+            display: none; /* INSTANTLY toggled to 'flex' via JS */
+            width: 100%;
+            max-width: 480px;
+            min-height: 100vh;
+            padding: 40px 20px 80px 20px;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            z-index: 10;
+        }
+
+        .card-frame {
+            background: var(--card-bg);
+            width: 100%;
+            border: 1px solid var(--gold-primary);
+            border-radius: 12px;
+            padding: 35px 22px;
+            text-align: center;
+            box-shadow: 0 15px 50px rgba(74, 14, 23, 0.1);
+            position: relative;
+        }
+
+        /* Inner decorative gold border */
+        .card-frame::after {
+            content: '';
+            position: absolute;
+            inset: 6px;
+            border: 1px dashed rgba(212, 175, 55, 0.4);
+            border-radius: 8px;
+            pointer-events: none;
+        }
+
+        /* Typography Hierarchy */
+        .om-symbol {
+            font-size: 1.8rem;
+            color: var(--gold-primary);
+            margin-bottom: 15px;
+        }
+
+        .invitation-text {
+            font-size: 0.85rem;
+            line-height: 1.7;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+        }
+
+        .invitation-text.hindi {
+            font-family: 'Tiro Devanagari Hindi', serif;
+            font-size: 1rem;
+            color: var(--maroon-light);
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .couple-names {
+            margin: 25px 0;
+        }
+
+        .name {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.1rem;
+            font-weight: 700;
+            color: var(--maroon-dark);
+            line-height: 1.1;
+        }
+
+        .parents {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            margin-top: 6px;
+            margin-bottom: 16px;
+            font-weight: 400;
+        }
+
+        .ampersand {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-size: 1.8rem;
+            color: var(--gold-primary);
+            margin: 8px 0;
+        }
+
+        .divider {
+            height: 1px;
+            background: linear-gradient(to right, transparent, var(--gold-primary), transparent);
+            margin: 30px 0 25px 0;
+        }
+
+        .event-header {
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.8rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--maroon-light);
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .date-main {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+        .time-main {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        .venue-block {
+            margin-top: 28px;
+        }
+
+        .venue-name {
+            font-weight: 600;
+            font-size: 1.05rem;
+            color: var(--maroon-dark);
+            margin-top: 6px;
+        }
+
+        .venue-address {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+            margin-top: 4px;
+        }
+
+        .footer-blessing {
+            margin-top: 35px;
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-size: 0.95rem;
+            color: var(--maroon-dark);
+        }
+
+        /* --- FLOATING AUDIO BUTTON --- */
+        #music-toggle {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 45px;
+            height: 45px;
+            background: var(--gold-primary);
+            color: #fff;
+            border-radius: 50%;
+            display: none; /* Hidden until envelope opens */
+            justify-content: center;
+            align-items: center;
+            font-size: 1.2rem;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            z-index: 10000;
+            border: 2px solid #fff;
+        }
+        #music-toggle.playing {
+            animation: pulseMusic 2s infinite;
+        }
+        @keyframes pulseMusic {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        /* ==========================================
+           PHASE 3: INSTANT FALLING ROSES
+           ========================================== */
+        .rose-particle {
+            position: fixed;
+            top: -10%;
+            z-index: 9999;
+            user-select: none;
+            pointer-events: none;
+            will-change: transform;
+        }
+
+        /* Class added by JS to fade out the flowers after 7 seconds */
+        .fade-out {
+            opacity: 0 !important;
+            transition: opacity 1.5s ease-out !important;
+        }
+
+        @keyframes fallingRose {
+            0% {
+                transform: translateY(-10vh) rotate(0deg) translateX(0);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(110vh) rotate(360deg) translateX(45px);
+                opacity: 0.15;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- UPDATED: Royal, Classy Orchestral Music Track -->
+    <!-- The "loop" attribute below ensures it plays infinitely until they close the tab -->
+    <audio id="bg-music" loop>
+        <source src="https://cdn.pixabay.com/download/audio/2022/10/25/audio_5128ff5153.mp3" type="audio/mpeg">
+    </audio>
+
+    <div id="envelope-viewport">
+        <div class="flap-left"></div>
+        <div class="flap-right"></div>
+        <div class="flap-top"></div>
+        <div class="flap-bottom"></div>
+        
+        <button id="tap-btn">TAP<br>HERE</button>
+    </div>
+
+    <!-- AUDIO TOGGLE BUTTON -->
+    <div id="music-toggle">🎵</div>
+
+    <main id="main-invite">
+        <div class="card-frame">
+            
+            <div class="om-symbol">卐</div>
+
+            <p class="invitation-text">
+                "With the blessing of Shri Ganesh and our beloved families, we joyfully invite you to celebrate this engagement."
+            </p>
+            <p class="invitation-text hindi">
+                "श्री गणेश जी और हमारे प्रियजनों के आशीर्वाद से, हम आपको इस सगाई समारोह का जश्न मनाने के लिए सहर्ष आमंत्रित करते हैं।"
+            </p>
+
+            <div class="couple-names">
+                <div class="name">Ankit Negi</div>
+                <div class="parents">(S/o Dheer Singh Negi & Soni Devi Negi)</div>
+                
+                <div class="ampersand">&</div>
+                
+                <div class="name">Aruna Soni</div>
+                <div class="parents">(D/o Late Ram Lal G Soni & Tulsi Devi Soni)</div>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="event-header">Save The Date</div>
+            <div class="date-main">Friday, 3 July 2026</div>
+            <div class="time-main">12:00 PM – 4:00 PM</div>
+
+            <div class="venue-block">
+                <div class="event-header">Venue</div>
+                <div class="venue-name">Gulabi Nagari Restaurant & Banquet</div>
+                <div class="venue-address">
+                    C-13, Sawai Jai Singh Hwy, Bani Park,<br>
+                    Jaipur, Rajasthan
+                </div>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="footer-blessing">
+                The Negi & Soni Families warmly welcome you.
+            </div>
+
+        </div>
+    </main>
+
+    <script>
+        const tapBtn = document.getElementById('tap-btn');
+        const envelopeViewport = document.getElementById('envelope-viewport');
+        const mainInvite = document.getElementById('main-invite');
+        const bgMusic = document.getElementById('bg-music');
+        const musicToggle = document.getElementById('music-toggle');
+
+        let isMusicPlaying = false;
+
+        // Force browser to preload audio
+        bgMusic.load();
+
+        tapBtn.addEventListener('click', () => {
+            // 1. INSTANT Transition
+            envelopeViewport.style.display = 'none';
+            mainInvite.style.display = 'flex';
+            
+            // 2. Unlock phone scrolling
+            document.body.style.overflowY = 'auto';
+            window.scrollTo(0, 0);
+
+            // 3. Show the music button
+            musicToggle.style.display = 'flex';
+
+            // 4. Play the classy background music
+            bgMusic.volume = 0.5; // Slightly louder since it's orchestral
+            let playPromise = bgMusic.play();
+            
+            if (playPromise !== undefined) {
+                playPromise.then(_ => {
+                    isMusicPlaying = true;
+                    musicToggle.classList.add('playing');
+                    musicToggle.innerText = '🔊';
+                })
+                .catch(error => {
+                    isMusicPlaying = false;
+                    musicToggle.innerText = '🔇';
+                    console.log("Audio blocked by browser. User must click the toggle icon.");
+                });
+            }
+
+            // 5. Immediately drop roses
+            triggerInstantRoseShower();
+        });
+
+        // Toggle Music Button Logic
+        musicToggle.addEventListener('click', () => {
+            if (isMusicPlaying) {
+                bgMusic.pause();
+                musicToggle.classList.remove('playing');
+                musicToggle.innerText = '🔇';
+                isMusicPlaying = false;
+            } else {
+                bgMusic.play();
+                musicToggle.classList.add('playing');
+                musicToggle.innerText = '🔊';
+                isMusicPlaying = true;
+            }
+        });
+
+        function triggerInstantRoseShower() {
+            const particleCount = 42;
+            const floraArray = ['🌹', '🌹', '🌹', '🥀', '🌸', '💮']; 
+
+            for (let i = 0; i < particleCount; i++) {
+                const rose = document.createElement('div');
+                rose.className = 'rose-particle';
+                rose.innerText = floraArray[Math.floor(Math.random() * floraArray.length)];
+                
+                // Randomize horizontal drop zone
+                rose.style.left = Math.floor(Math.random() * 96) + 'vw';
+                
+                // Randomize size (16px to 30px)
+                rose.style.fontSize = Math.floor(Math.random() * 14 + 16) + 'px';
+                
+                const fallSpeed = (Math.random() * 4.5 + 3.5).toFixed(2); // 3.5s to 8s fall
+                const negativeOffset = (Math.random() * -7).toFixed(2);   // Forces roses to already be mid-air instantly!
+
+                rose.style.animation = `fallingRose ${fallSpeed}s linear infinite ${negativeOffset}s`;
+                
+                document.body.appendChild(rose);
+            }
+
+            // 6. Fade out and remove flowers exactly 7 seconds after tap
+            setTimeout(() => {
+                const allRoses = document.querySelectorAll('.rose-particle');
+                
+                // Add the fade-out CSS class to gently fade them away
+                allRoses.forEach(rose => rose.classList.add('fade-out'));
+                
+                // Remove them entirely from the code after the fade finishes (1.5 seconds later)
+                setTimeout(() => {
+                    allRoses.forEach(rose => rose.remove());
+                }, 1500);
+                
+            }, 7000); // 7000 milliseconds = 7 seconds
+        }
+    </script>
+</body>
+</html>
